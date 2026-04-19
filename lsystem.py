@@ -52,7 +52,7 @@ class Grammar:
         return segments
 
 
-GRAMMAR = Grammar(
+KOCH_CURVE = Grammar(
     start="F",
     rules={
         "F": "F+F-F-F+F",
@@ -132,8 +132,9 @@ def main():
     logging.getLogger("PIL").setLevel(logging.WARNING)
     logging.getLogger("matplotlib").setLevel(logging.WARNING)
 
+    grammar = KOCH_CURVE
     # grammar = SIERPINSKI_ARROWHEAD
-    grammar = SIERPINSKI_TRIANGLE
+    # grammar = SIERPINSKI_TRIANGLE
     # grammar = DRAGON_CURVE
     # grammar = FRACTAL_PLANT
 
