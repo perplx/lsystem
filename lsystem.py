@@ -22,7 +22,7 @@ class Grammar:
     def apply_rules(self, string: str) -> str:
         return "".join(self.rules.get(c, c) for c in string)
 
-    def get_segments(self, string: str):
+    def get_segments(self, string: str) -> list[Segment]:
         point = np.array([0.0, 0.0])
         angle = 90.0  # start drawing "up"
         stack = []
@@ -101,6 +101,21 @@ FRACTAL_PLANT = Grammar(
 )
 
 
+def step_segment(grammar: Grammar, string: str, step_num: int) -> list[Segment]:
+    logger.debug("step %d string: %s", step_num, string)
+    segments = grammar.get_segments(string)
+    logger.debug("step %d segments: %d", step_num, len(segments))
+    return segments
+
+
+def iter_segments(grammar: Grammar, num_steps: int) -> Iterator[list[Segment]]:
+    string = grammar.start
+    yield step_segment(grammar, string, 0)
+    for step in range(1, num_steps):
+        string = grammar.apply_rules(string)
+        yield step_segment(grammar, string, step)
+
+
 def draw_segments(segments: list[Segment]):
     lines = matplotlib.collections.LineCollection(segments, linewidths=2, color="green")
     fig, ax = plt.subplots()
@@ -122,17 +137,7 @@ def main():
     # grammar = DRAGON_CURVE
     # grammar = FRACTAL_PLANT
 
-    string = grammar.start
-    logger.debug("step %d string: %s", 0, string)
-    segments = grammar.get_segments(string)
-    logger.debug("step %d segments: %d", 0, len(segments))
-    draw_segments(segments)
-
-    for step in range(1, 9):
-        string = grammar.apply_rules(string)
-        logger.debug("step %d string: %s", step, string)
-        segments = grammar.get_segments(string)
-        logger.debug("step %d segments: %d", step, len(segments))
+    for segments in iter_segments(grammar, 9):
         draw_segments(segments)
 
 
