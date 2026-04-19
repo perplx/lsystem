@@ -1,6 +1,6 @@
 import logging
 from dataclasses import dataclass
-from typing import Iterator
+from typing import Iterator, TypeVar
 
 import matplotlib.collections
 import matplotlib.pyplot as plt
@@ -10,11 +10,50 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 
+Segment = tuple[np.array, np.array]
+
+
 @dataclass
 class Grammar:
     start: str
     rules: dict[str, str]
     angle: float
+
+    def apply_rules(self, string: str) -> str:
+        return "".join(self.rules.get(c, c) for c in string)
+
+    def get_segments(self, string: str):
+        point = np.array([0.0, 0.0])
+        angle = 0.0  # degrees
+        stack = []
+
+        for c in string:
+            point = np.array([0.0, 0.0])
+            angle = 90.0
+            stack = []
+            segments = []
+            for c in string:
+                if c == "F" or c == "G" or c in "AB":
+                    theta = np.deg2rad(angle)
+                    vector = np.array([np.cos(theta), np.sin(theta)])
+                    point2 = point + vector
+                    segment = (point, point2)
+                    segments.append(segment)
+                    point = point2
+                elif c in "X":
+                    pass
+                elif c == "+":
+                    angle += 90
+                elif c == "-":
+                    angle -= 90
+                elif c == "[":
+                    stack.append((point, angle))
+                elif c == "]":
+                    point, angle = stack.pop()
+                else:
+                    raise ValueError(repr(c))
+
+            return segments
 
 
 GRAMMAR = Grammar(
@@ -62,42 +101,7 @@ class FractalPlant(Grammar):
         )
 
 
-
-def apply_rules(string: str, rules: dict[str, str]) -> Iterator[str]:
-    for c in string:
-        yield rules.get(c, c)
-
-
-def string_segments(string: str) -> list[tuple[np.array, np.array]]:
-    point = np.array([0.0, 0.0])
-    angle = 90.0
-    stack = []
-    segments = []
-    for c in string:
-        if c == "F" or c == "G" or c in "AB":
-            theta = np.deg2rad(angle)
-            vector = np.array([np.cos(theta), np.sin(theta)])
-            point2 = point + vector
-            segment = (point, point2)
-            segments.append(segment)
-            point = point2
-        elif c in "X":
-            pass
-        elif c == "+":
-            angle += 90
-        elif c == "-":
-            angle -= 90
-        elif c == "[":
-            stack.append((point, angle))
-        elif c == "]":
-            point, angle = stack.pop()
-        else:
-            raise ValueError(repr(c))
-
-    return segments
-
-
-def draw_segments(segments):
+def draw_segments(segments: list[Segment]):
     lines = matplotlib.collections.LineCollection(segments, linewidths=2, color="green")
     fig, ax = plt.subplots()
     ax.add_collection(lines)
@@ -118,14 +122,14 @@ def main():
     string = grammar.start
 
     logger.debug("step %d string: %s", 0, string)
-    segments = string_segments(string)
+    segments = grammar.get_segments(string)
     logger.debug("step %d segments:", 0)
     draw_segments(segments)
 
     for step in range(1, 19):
-        string = "".join(apply_rules(string, grammar.rules))
+        string = grammar.apply_rules(string)
         logger.debug("step %d string: %s", step, string)
-        segments = string_segments(string)
+        segments = grammar.get_segments(string)
         logger.debug("step %d segments: %d", step, len(segments))
         draw_segments(segments)
 
