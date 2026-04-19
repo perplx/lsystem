@@ -2,7 +2,6 @@ import logging
 from dataclasses import dataclass
 from typing import Iterator
 
-
 import matplotlib.collections
 import matplotlib.pyplot as plt
 import numpy as np
@@ -38,8 +37,30 @@ class SierpinskiArrowhead(Grammar):
             angle=120.0,
         )
 
-    def apply(string: str) -> str:
-        pass
+
+class DragonCurve(Grammar):
+    def __init__(self):
+        super().__init__(
+            start="F",
+            rules={
+                "F": "F+G",
+                "G": "F-G",
+            },
+            angle=90.0,
+        )
+
+
+class FractalPlant(Grammar):
+    def __init__(self):
+        super().__init__(
+            start="-X",
+            rules={
+                "F": "FF",
+                "X": "F+[[X]-X]-F[-FX]+X",
+            },
+            angle=25.0,
+        )
+
 
 
 def apply_rules(string: str, rules: dict[str, str]) -> Iterator[str]:
@@ -49,7 +70,8 @@ def apply_rules(string: str, rules: dict[str, str]) -> Iterator[str]:
 
 def string_segments(string: str) -> list[tuple[np.array, np.array]]:
     point = np.array([0.0, 0.0])
-    angle = 0.0
+    angle = 90.0
+    stack = []
     segments = []
     for c in string:
         if c == "F" or c == "G" or c in "AB":
@@ -59,10 +81,16 @@ def string_segments(string: str) -> list[tuple[np.array, np.array]]:
             segment = (point, point2)
             segments.append(segment)
             point = point2
+        elif c in "X":
+            pass
         elif c == "+":
-            angle += 60.0
+            angle += 90
         elif c == "-":
-            angle -= 60.0
+            angle -= 90
+        elif c == "[":
+            stack.append((point, angle))
+        elif c == "]":
+            point, angle = stack.pop()
         else:
             raise ValueError(repr(c))
 
@@ -84,7 +112,9 @@ def main():
     logging.getLogger("PIL").setLevel(logging.WARNING)
     logging.getLogger("matplotlib").setLevel(logging.WARNING)
 
-    grammar = SierpinskiArrowhead()
+    # grammar = SierpinskiArrowhead()
+    grammar = DragonCurve()
+    # grammar = FractalPlant()
     string = grammar.start
 
     logger.debug("step %d string: %s", 0, string)
@@ -92,11 +122,11 @@ def main():
     logger.debug("step %d segments:", 0)
     draw_segments(segments)
 
-    for step in range(1, 9):
+    for step in range(1, 19):
         string = "".join(apply_rules(string, grammar.rules))
         logger.debug("step %d string: %s", step, string)
         segments = string_segments(string)
-        logger.debug("step %d segments:", step)
+        logger.debug("step %d segments: %d", step, len(segments))
         draw_segments(segments)
 
 
