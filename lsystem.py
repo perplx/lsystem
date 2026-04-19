@@ -24,36 +24,32 @@ class Grammar:
 
     def get_segments(self, string: str):
         point = np.array([0.0, 0.0])
-        angle = 0.0  # degrees
+        angle = 90.0  # start drawing "up"
         stack = []
+        segments = []
 
         for c in string:
-            point = np.array([0.0, 0.0])
-            angle = 90.0
-            stack = []
-            segments = []
-            for c in string:
-                if c == "F" or c == "G" or c in "AB":
-                    theta = np.deg2rad(angle)
-                    vector = np.array([np.cos(theta), np.sin(theta)])
-                    point2 = point + vector
-                    segment = (point, point2)
-                    segments.append(segment)
-                    point = point2
-                elif c in "X":
-                    pass
-                elif c == "+":
-                    angle += self.angle
-                elif c == "-":
-                    angle -= self.angle
-                elif c == "[":
-                    stack.append((point, angle))
-                elif c == "]":
-                    point, angle = stack.pop()
-                else:
-                    raise ValueError(repr(c))
+            if c in "ABFG":
+                theta = np.deg2rad(angle)
+                vector = np.array([np.cos(theta), np.sin(theta)])
+                point2 = point + vector
+                segment = (point, point2)
+                segments.append(segment)
+                point = point2
+            elif c in "X":
+                pass
+            elif c == "+":
+                angle += self.angle
+            elif c == "-":
+                angle -= self.angle
+            elif c == "[":
+                stack.append((point, angle))
+            elif c == "]":
+                point, angle = stack.pop()
+            else:
+                raise ValueError(repr(c))
 
-            return segments
+        return segments
 
 
 GRAMMAR = Grammar(
