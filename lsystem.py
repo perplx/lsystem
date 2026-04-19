@@ -43,9 +43,9 @@ class Grammar:
                 elif c in "X":
                     pass
                 elif c == "+":
-                    angle += 90
+                    angle += self.angle
                 elif c == "-":
-                    angle -= 90
+                    angle -= self.angle
                 elif c == "[":
                     stack.append((point, angle))
                 elif c == "]":
@@ -65,40 +65,34 @@ GRAMMAR = Grammar(
 )
 
 
-class SierpinskiArrowhead(Grammar):
-    def __init__(self):
-        super().__init__(
-            start="A",
-            rules={
-                "A": "B-A-B",
-                "B": "A+B+A",
-            },
-            angle=120.0,
-        )
+SIERPINSKI_ARROWHEAD = Grammar(
+    start="A",
+    rules={
+        "A": "B-A-B",
+        "B": "A+B+A",
+    },
+    angle=60.0,
+)
 
 
-class DragonCurve(Grammar):
-    def __init__(self):
-        super().__init__(
-            start="F",
-            rules={
-                "F": "F+G",
-                "G": "F-G",
-            },
-            angle=90.0,
-        )
+DRAGON_CURVE = Grammar(
+    start="F",
+    rules={
+        "F": "F+G",
+        "G": "F-G",
+    },
+    angle=90.0,
+)
 
 
-class FractalPlant(Grammar):
-    def __init__(self):
-        super().__init__(
-            start="-X",
-            rules={
-                "F": "FF",
-                "X": "F+[[X]-X]-F[-FX]+X",
-            },
-            angle=25.0,
-        )
+FRACTAL_PLANT = Grammar(
+    start="-X",
+    rules={
+        "F": "FF",
+        "X": "F+[[X]-X]-F[-FX]+X",
+    },
+    angle=25.0,
+)
 
 
 def draw_segments(segments: list[Segment]):
@@ -116,9 +110,9 @@ def main():
     logging.getLogger("PIL").setLevel(logging.WARNING)
     logging.getLogger("matplotlib").setLevel(logging.WARNING)
 
-    # grammar = SierpinskiArrowhead()
-    grammar = DragonCurve()
-    # grammar = FractalPlant()
+    grammar = SIERPINSKI_ARROWHEAD
+    # grammar = DRAGON_CURVE
+    # grammar = FRACTAL_PLANT
     string = grammar.start
 
     logger.debug("step %d string: %s", 0, string)
@@ -126,7 +120,7 @@ def main():
     logger.debug("step %d segments:", 0)
     draw_segments(segments)
 
-    for step in range(1, 19):
+    for step in range(1, 9):
         string = grammar.apply_rules(string)
         logger.debug("step %d string: %s", step, string)
         segments = grammar.get_segments(string)
