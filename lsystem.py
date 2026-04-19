@@ -75,6 +75,16 @@ SIERPINSKI_ARROWHEAD = Grammar(
 )
 
 
+SIERPINSKI_TRIANGLE = Grammar(
+    start="F-G-G",
+    rules={
+        "F": "F-G+F+G-F",
+        "G": "GG",
+    },
+    angle=120.0,
+)
+
+
 DRAGON_CURVE = Grammar(
     start="F",
     rules={
@@ -106,18 +116,20 @@ def draw_segments(segments: list[Segment]):
 
 
 def main():
+    # configure logging
     logging.basicConfig(format="%(asctime)s %(levelname)-8s %(message)s", level=logging.NOTSET)
     logging.getLogger("PIL").setLevel(logging.WARNING)
     logging.getLogger("matplotlib").setLevel(logging.WARNING)
 
-    grammar = SIERPINSKI_ARROWHEAD
+    # grammar = SIERPINSKI_ARROWHEAD
+    grammar = SIERPINSKI_TRIANGLE
     # grammar = DRAGON_CURVE
     # grammar = FRACTAL_PLANT
-    string = grammar.start
 
+    string = grammar.start
     logger.debug("step %d string: %s", 0, string)
     segments = grammar.get_segments(string)
-    logger.debug("step %d segments:", 0)
+    logger.debug("step %d segments: %d", 0, len(segments))
     draw_segments(segments)
 
     for step in range(1, 9):
